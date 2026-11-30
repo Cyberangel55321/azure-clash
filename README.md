@@ -2,18 +2,31 @@
 
 一个从零搭建 Azure 学生服务器、部署 SOCKS5 中转、导入 Clash Verge、配置规则分流和官方用量面板的开源教程与脚本集合。
 
-> 本项目是本地整理版，尚未发布到 GitHub。发布前请先阅读 `SECURITY.md` 和 `docs/09-redaction.md`。
+仓库地址：
+
+```text
+https://github.com/Cyberangel55321/azure-clash
+```
+
+> 项目已发布到 GitHub。修改或再发布前请先阅读 `SECURITY.md` 和 `docs/09-redaction.md`。
 > 仓库中不包含任何真实订阅链接、节点、账号、密钥、服务器 IP 或 Azure 资源 ID。
 
 ## 直接发给 AI 的部署提示词
 
-把下面整段复制给 AI，并把 `<...>` 替换成你的信息。建议先让 AI 只读审计并给出计划，确认后再执行。
+把下面整段复制给 AI。你只需要确认“保存到哪个本地目录”和后续部署选择，不需要手动下载仓库；AI 会自己 clone 或下载 ZIP。建议先让 AI 只读审计并给出计划，确认后再执行。
 
 ~~~text
-你是一个严谨的部署助手。请基于当前仓库，帮助我从零搭建或把已有服务器接入 Clash Verge。
+你是一个严谨的部署助手。请基于下面这个公开仓库，帮助我从零搭建或把已有服务器接入 Clash Verge。
+
+仓库地址：https://github.com/Cyberangel55321/azure-clash
+默认分支：main
+Git clone 地址：https://github.com/Cyberangel55321/azure-clash.git
 
 【最高优先级规则】
-1. 先不要执行任何写操作。先完整阅读：
+1. 不要让我手动下载仓库。你负责自动获取仓库，我只需要确认本地保存目录。
+2. 先只问我一个问题：希望把仓库保存到哪个本地目录？例如 <LOCAL_REPO_DIR>。
+3. 不要写入系统目录、用户主目录根、Program Files、Windows 目录或其他敏感位置。
+4. 先不要执行任何写操作。先完整阅读：
    - README.md
    - AGENTS.md
    - docs/00-architecture.md
@@ -23,15 +36,16 @@
    - 路线 A：docs/beginner/00-overview.md 到 08-verify.md
    - 路线 B：docs/existing-server/00-overview.md 到 04-optional.md
    - 可选模块：docs/05-rule-mode.md、docs/06-usage-panel.md、docs/11-optional-watchdog.md
-2. 不要打印、提交或让用户粘贴任何 Secret、SSH 私钥、订阅 URL、Token、Cookie。
-3. 不要公开服务器 SOCKS 端口；服务器代理只能监听 127.0.0.1:1080，本地隧道只能监听 127.0.0.1:1081。
-4. 所有新增文件只能写入用户指定的项目目录，不要修改系统级配置或现有业务。
-5. 修改 Clash、profiles.yaml、Script.js、防火墙、计划任务、服务器服务之前，必须先备份并说明影响。
-6. 不要声称成功，除非你看到了命令输出或验证结果。
-7. 信息不足时停下来提问，不要猜。
+5. 不要打印、提交或让用户粘贴任何 Secret、SSH 私钥、订阅 URL、Token、Cookie。
+6. 不要公开服务器 SOCKS 端口；服务器代理只能监听 127.0.0.1:1080，本地隧道只能监听 127.0.0.1:1081。
+7. 所有新增文件只能写入 <LOCAL_REPO_DIR> 或用户明确指定的服务器目录，不要修改系统级配置或现有业务。
+8. 修改 Clash、profiles.yaml、Script.js、防火墙、计划任务、服务器服务之前，必须先备份并说明影响。
+9. 不要声称成功，除非你看到了命令输出或验证结果。
+10. 信息不足时停下来提问，不要猜。
 
 【我的选择】
 - 路线：<ROUTE，A=从零搭建，B=已有服务器>
+- 仓库本地保存目录：<LOCAL_REPO_DIR>
 - 客户端系统：<WINDOWS_VERSION>
 - 服务器系统与架构：<SERVER_OS，Ubuntu 22.04/24.04；x64 或 ARM64>
 - 服务器公网 IP：<SERVER_IP>
@@ -50,7 +64,20 @@
 - 是否保留现有配置：<是/否>
 
 【工作流程】
+阶段 -1：自动获取仓库
+- 只向用户确认一次本地保存目录：<LOCAL_REPO_DIR>。
+- 如果系统有 git，执行：
+  git clone --depth 1 https://github.com/Cyberangel55321/azure-clash.git "<LOCAL_REPO_DIR>"
+- 如果没有 git，用 PowerShell 下载：
+  https://github.com/Cyberangel55321/azure-clash/archive/refs/heads/main.zip
+  解压到 <LOCAL_REPO_DIR>，把解压后的 azure-clash-main 目录作为仓库根目录。
+- 如果 <LOCAL_REPO_DIR> 已存在，不要覆盖；先询问用户是更新还是换目录。
+- 验证 <LOCAL_REPO_DIR>/README.md 和 <LOCAL_REPO_DIR>/AGENTS.md 存在。
+- 如果网络失败，报告错误并询问是否使用代理/镜像；不要假装下载成功。
+- 后续所有读取和写入都基于 <LOCAL_REPO_DIR>。
+
 阶段 0：只读审计
+- 进入 <LOCAL_REPO_DIR>。
 - 判断路线 A 还是 B。
 - 检查系统、架构、Python、端口、磁盘、现有 Clash/代理配置。
 - 输出你理解的架构、缺失信息、分阶段计划和风险。

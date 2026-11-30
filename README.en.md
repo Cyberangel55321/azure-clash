@@ -2,7 +2,11 @@
 
 An open-source, beginner-friendly guide and script collection for building an Azure student server, running a loopback-only SOCKS5 relay, importing it into Clash Verge, and optionally adding Azure usage and rule-cloning modules.
 
-This repository is a local draft and has not been published.
+This repository is published at:
+
+```text
+https://github.com/Cyberangel55321/azure-clash
+```
 
 ## Routes
 
