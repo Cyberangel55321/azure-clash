@@ -1,0 +1,9 @@
+Host relay
+    HostName <SERVER_IP>
+    User <SERVER_USER>
+    IdentityFile "<SSH_KEY>"
+    UserKnownHostsFile "<KNOWN_HOSTS_PATH>"
+    IdentitiesOnly yes
+    StrictHostKeyChecking yes
+    ServerAliveInterval 30
+    ServerAliveCountMax 3

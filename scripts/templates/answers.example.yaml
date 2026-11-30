@@ -1,0 +1,38 @@
+# Example answers for an AI agent. Replace placeholders before use.
+
+route: beginner
+server:
+  os: ubuntu-24.04
+  arch: arm64
+  install_dir: "$HOME/azure-clash"
+  ssh_user: "<SERVER_USER>"
+  ssh_key: "<SSH_KEY>"
+  public_ip: "<SERVER_IP>"
+  expose_socks_port: false
+
+clash:
+  data_dir: "<CLASH_DATA_DIR>"
+  provider_profile_name: "<PROVIDER_PROFILE_NAME>"
+  relay_profile_name: "Azure"
+  relay_rule_profile_name: "Azure 规则"
+  relay_node_name: "Azure-JP"
+  tun_mode: true
+
+usage_panel:
+  enabled: true
+  total_gb: 150
+  official_free_gb: 100
+  cache_seconds: 900
+
+rule_clone:
+  enabled: true
+  antigravity_index: 3
+  direct_first_groups:
+    - "🎬 哔哩哔哩"
+    - "🌏 微软服务"
+    - "🍎 苹果服务"
+
+publish:
+  license: MIT
+  include_provider_raw_rules: false
+  include_screenshots: false

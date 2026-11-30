@@ -1,0 +1,8 @@
+{
+  "tenantId": "<TENANT_ID>",
+  "clientId": "<CLIENT_ID>",
+  "subscriptionId": "<SUBSCRIPTION_ID>",
+  "totalBytes": 161061273600,
+  "port": 18090,
+  "cacheSeconds": 900
+}

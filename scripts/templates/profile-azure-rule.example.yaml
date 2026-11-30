@@ -1,0 +1,48 @@
+mixed-port: 7897
+allow-lan: false
+mode: rule
+log-level: info
+ipv6: false
+
+proxies:
+  - name: "Azure-JP"
+    type: socks5
+    server: 127.0.0.1
+    port: 1081
+    udp: false
+
+proxy-groups:
+  - name: "🔰 节点选择"
+    type: select
+    proxies: ["Azure-JP", "DIRECT"]
+  - name: "♻️ 自动选择"
+    type: url-test
+    proxies: ["Azure-JP"]
+    url: "https://www.gstatic.com/generate_204"
+    interval: 300
+  - name: "⚙️ 故障转移"
+    type: fallback
+    proxies: ["Azure-JP"]
+    url: "https://www.gstatic.com/generate_204"
+    interval: 300
+  - name: "Antigravity"
+    type: select
+    proxies: ["Azure-JP"]
+  - name: "🔍 Google"
+    type: select
+    proxies: ["Azure-JP", "DIRECT"]
+  - name: "🎯 全球直连"
+    type: select
+    proxies: ["DIRECT"]
+  - name: "⛔ Reject"
+    type: select
+    proxies: ["REJECT"]
+  - name: "🐟 漏网之鱼"
+    type: select
+    proxies: ["Azure-JP", "DIRECT"]
+
+rules:
+  - DOMAIN-SUFFIX,antigravity.google,Antigravity
+  - DOMAIN-SUFFIX,google.com,🔍 Google
+  - GEOIP,CN,🎯 全球直连
+  - MATCH,🐟 漏网之鱼

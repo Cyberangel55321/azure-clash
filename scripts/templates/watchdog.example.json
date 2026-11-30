@@ -1,0 +1,13 @@
+{
+  "azureProfileName": "Azure",
+  "azureProfileUid": "<AZURE_PROFILE_UID>",
+  "clashDataDir": "<CLASH_DATA_DIR>",
+  "localPort": 1081,
+  "remotePort": 1080,
+  "sshConfig": "<SSH_CONFIG_PATH>",
+  "sshHost": "<SSH_HOST_ALIAS>",
+  "healthcheckCommand": "<INSTALL_DIR>/healthcheck.sh",
+  "expectedEgressIp": "<SERVER_IP>",
+  "checkIntervalSeconds": 2,
+  "serverCheckIntervalSeconds": 30
+}

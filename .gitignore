@@ -1,0 +1,22 @@
+# Secrets and local state
+client_secret.secure
+*.pem
+*.key
+known_hosts
+profiles.yaml
+azure-rule.yaml
+azure.yaml
+config.json
+answers.yaml
+
+# Runtime
+logs/
+runtime/
+cache/
+__pycache__/
+*.pyc
+.pytest_cache/
+.venv/
+
+# Generated provider-specific files
+*.generated.yaml

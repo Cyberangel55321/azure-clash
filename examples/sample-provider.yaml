@@ -1,0 +1,35 @@
+mixed-port: 7890
+proxies:
+  - name: Example-A
+    type: socks5
+    server: relay.example.com
+    port: 1080
+  - name: Example-B
+    type: socks5
+    server: relay.example.com
+    port: 1081
+
+proxy-groups:
+  - name: "🔰 节点选择"
+    type: select
+    proxies: ["Example-A", "Example-B", "DIRECT"]
+  - name: "♻️ 自动选择"
+    type: url-test
+    proxies: ["Example-A", "Example-B"]
+    url: "https://www.gstatic.com/generate_204"
+    interval: 300
+  - name: "🔍 Google"
+    type: select
+    proxies: ["Example-A", "Example-B", "DIRECT"]
+  - name: "🎯 全球直连"
+    type: select
+    proxies: ["DIRECT"]
+  - name: "🐟 漏网之鱼"
+    type: select
+    proxies: ["Example-A", "DIRECT"]
+
+rules:
+  - DOMAIN-SUFFIX,google.com,🔍 Google
+  - DOMAIN-SUFFIX,example.com,🔍 Google
+  - GEOIP,CN,🎯 全球直连
+  - MATCH,🐟 漏网之鱼
