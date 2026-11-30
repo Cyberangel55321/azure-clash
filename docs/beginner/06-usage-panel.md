@@ -69,6 +69,8 @@ scripts/templates/config.example.json
 ```
 
 为 `config.json`，填入 Tenant ID、Client ID、Subscription ID。
+如果计划任务使用的 `python` 不是安装了 `requests` 的那个，请把 `pythonExe`
+填成正确 `python.exe` 的绝对路径。
 
 ## 启动服务
 

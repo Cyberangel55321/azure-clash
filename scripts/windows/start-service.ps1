@@ -12,7 +12,23 @@ if (Test-Path -LiteralPath $pidPath) {
         }
     }
 }
-$python = (Get-Command python -ErrorAction Stop).Source
+$python = $null
+$configPath = Join-Path $base 'config.json'
+if (Test-Path -LiteralPath $configPath) {
+    try {
+        $cfg = Get-Content -LiteralPath $configPath -Raw -Encoding UTF8 | ConvertFrom-Json
+        if ($cfg.pythonExe -and (Test-Path -LiteralPath $cfg.pythonExe)) {
+            $python = $cfg.pythonExe
+        }
+    } catch { }
+}
+if (-not $python) {
+    $python = (Get-Command python -ErrorAction Stop).Source
+}
+& $python -c "import requests" 2>$null
+if ($LASTEXITCODE -ne 0) {
+    throw "Python at $python lacks requests"
+}
 $service = Join-Path $base 'usage-service.py'
 $secure = Get-Content -LiteralPath (Join-Path $base 'client_secret.secure') | ConvertTo-SecureString
 $bstr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)

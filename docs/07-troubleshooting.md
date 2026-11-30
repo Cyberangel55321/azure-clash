@@ -42,6 +42,26 @@ profiles.yaml → current:
 - 检查 Cost Management 是否 429；
 - 15 分钟内是缓存，不会重复请求。
 
+## 18090 没有监听 / 服务启动后立刻退出
+
+检查：
+
+```text
+logs/stderr.log
+```
+
+如果看到：
+
+```text
+ModuleNotFoundError: No module named 'requests'
+```
+
+说明计划任务选到了另一个 Python。把 `config.json` 的 `pythonExe` 改成
+已安装 `requests` 的 `python.exe` 绝对路径，然后重新启动服务。
+
+`start-service.ps1` 现在会在启动前检查 `import requests`，失败时直接报错，
+不会静默留下一个坏服务。
+
 ## PowerShell 禁止运行脚本
 
 优先用：

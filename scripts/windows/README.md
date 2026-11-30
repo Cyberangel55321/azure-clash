@@ -19,6 +19,10 @@ Copy-Item ..\templates\profile-azure.example.yaml azure.yaml
 
 编辑 `config.json`，填入占位符对应值。
 
+如果计划任务找不到正确的 Python，或服务启动后立刻退出，请把 `pythonExe`
+填成已安装 `requests` 的 `python.exe` 绝对路径。启动脚本会先检查
+`import requests`，不通过时直接报错。
+
 规则模式生成后，把生成的 `azure-rule.yaml` 放到本目录。
 
 ## 密码

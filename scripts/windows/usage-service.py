@@ -1,5 +1,6 @@
 import json
 import os
+import threading
 import time
 from datetime import datetime
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -16,12 +17,17 @@ LOG_PATH = os.path.join(BASE, "logs", "service.log")
 with open(CONFIG_PATH, "r", encoding="utf-8") as fh:
     CONFIG = json.load(fh)
 
+CACHE_LOCK = threading.Lock()
+LOG_LOCK = threading.Lock()
+REFRESH_LOCK = threading.Lock()
+
 
 def log(message):
     os.makedirs(os.path.dirname(LOG_PATH), exist_ok=True)
     line = datetime.now().strftime("%Y-%m-%d %H:%M:%S") + " " + message
-    with open(LOG_PATH, "a", encoding="utf-8") as fh:
-        fh.write(line + "\n")
+    with LOG_LOCK:
+        with open(LOG_PATH, "a", encoding="utf-8") as fh:
+            fh.write(line + "\n")
 
 
 def month_end_epoch():
@@ -34,18 +40,21 @@ def month_end_epoch():
 
 
 def load_cache():
-    try:
-        with open(CACHE_PATH, "r", encoding="utf-8") as fh:
-            data = json.load(fh)
-        return data
-    except Exception:
-        return None
+    with CACHE_LOCK:
+        try:
+            with open(CACHE_PATH, "r", encoding="utf-8") as fh:
+                return json.load(fh)
+        except Exception:
+            return None
 
 
 def save_cache(data):
     os.makedirs(os.path.dirname(CACHE_PATH), exist_ok=True)
-    with open(CACHE_PATH, "w", encoding="utf-8") as fh:
-        json.dump(data, fh, ensure_ascii=False, indent=2)
+    temp_path = CACHE_PATH + ".tmp"
+    with CACHE_LOCK:
+        with open(temp_path, "w", encoding="utf-8") as fh:
+            json.dump(data, fh, ensure_ascii=False, indent=2)
+        os.replace(temp_path, CACHE_PATH)
 
 
 def get_token():
@@ -128,6 +137,23 @@ def query_usage():
     raise RuntimeError("Cost Management rate limited: " + str(last_error))
 
 
+def refresh_async():
+    if not REFRESH_LOCK.acquire(blocking=False):
+        return
+
+    def worker():
+        try:
+            data = query_usage()
+            save_cache(data)
+            log(f"updated bytes={data['bytes']} gb={data['gb']} rows={data['matched_rows']}")
+        except Exception as exc:
+            log("background refresh failed: " + str(exc))
+        finally:
+            REFRESH_LOCK.release()
+
+    threading.Thread(target=worker, daemon=True).start()
+
+
 def get_usage():
     cache = load_cache()
     now = time.time()
@@ -138,6 +164,13 @@ def get_usage():
                 return cache
         except Exception:
             pass
+        # Serve stale data immediately; refresh in the background so Clash
+        # does not time out while Cost Management is rate limited.
+        refresh_async()
+        stale = dict(cache)
+        stale["stale"] = True
+        stale["refresh_started"] = True
+        return stale
     try:
         data = query_usage()
         save_cache(data)
